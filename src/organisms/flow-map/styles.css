@@ -253,6 +253,13 @@
 			translate: -50% 0;
 			clip-path: polygon(50% 100%, 0 0, 100% 0);
 		}
+		.ui-flow-map-edge[data-route="down"][data-heads="both"]::before {
+			display: block;
+			left: 50%;
+			top: 0;
+			translate: -50% 0;
+			clip-path: polygon(50% 0, 0 100%, 100% 100%);
+		}
 		.ui-flow-map-edge[data-route="down"][data-heads="line"]::after {
 			display: none;
 		}
