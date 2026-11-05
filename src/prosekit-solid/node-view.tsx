@@ -52,6 +52,22 @@ export interface SolidNodeViewOptions<Attrs extends object> {
 	component: Component<SolidNodeViewProps<Attrs>>
 	as?: NodeViewDOMSpec
 	contentAs?: NodeViewDOMSpec
+	/** Attributes the view's own element carries from the node (a block's id, its state),
+	 *  set when the view is made and again on every update; a null value removes one. */
+	domAttrs?: (node: ProseMirrorNode) => Record<string, string | null>
+}
+
+/** Set a node view element's attributes from the node, removing those now null. */
+function reflectAttrs(
+	dom: HTMLElement,
+	node: ProseMirrorNode,
+	domAttrs: SolidNodeViewOptions<object>['domAttrs'],
+): void {
+	if (!domAttrs) return
+	for (const [name, value] of Object.entries(domAttrs(node))) {
+		if (value === null) dom.removeAttribute(name)
+		else if (dom.getAttribute(name) !== value) dom.setAttribute(name, value)
+	}
 }
 
 /** Define a ProseKit schema block and owned Solid 2 node view together. */
@@ -109,6 +125,7 @@ export function defineSolidNodeView<Attrs extends object>(
 			initialNode.isInline ? 'span' : 'div',
 		)
 		dom.dataset.solidBlock = options.name
+		reflectAttrs(dom, initialNode, options.domAttrs)
 		const contentDOM = hasContent
 			? createNodeViewElement(options.contentAs, initialNode, 'div')
 			: undefined
@@ -147,6 +164,7 @@ export function defineSolidNodeView<Attrs extends object>(
 			contentDOM,
 			update(nextNode) {
 				if (nextNode.type !== initialNode.type) return false
+				reflectAttrs(dom, nextNode, options.domAttrs)
 				setNode(nextNode)
 				return true
 			},
