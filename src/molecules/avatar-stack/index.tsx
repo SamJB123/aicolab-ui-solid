@@ -1,5 +1,5 @@
 /** @jsxImportSource @solidjs/web */
-import { createMemo, For, Show } from 'solid-js'
+import { createMemo, For, Show, type ComponentProps } from 'solid-js'
 import { Avatar } from '../../atoms/avatar'
 import type { StatusVisual } from '../../atoms/status-dot'
 import { colorTreatmentData, type ColorTreatmentProps } from '../../shared/color-treatment'
@@ -39,7 +39,9 @@ export function AvatarStack(
 		max?: number
 		/** Bare number = px (legacy convention); measurements/vars also accepted. */
 		size?: number | UiLength
-	} & Omit<KnobProps<typeof knobs.spec>, 'size'> &
+	} & /** How each person's image is requested (the Avatar's own options). */
+	Pick<ComponentProps<typeof Avatar>, 'referrerPolicy' | 'crossOrigin'> &
+		Omit<KnobProps<typeof knobs.spec>, 'size'> &
 		ColorTreatmentProps,
 ) {
 	const max = () => props.max ?? 5
@@ -71,6 +73,8 @@ export function AvatarStack(
 						<Avatar
 							name={p.name}
 							image={p.image}
+							referrerPolicy={props.referrerPolicy}
+							crossOrigin={props.crossOrigin}
 							status={p.status}
 							/* A treated stack reads as one unit: identity inks yield to
 							   the family treatment (the Avatar's treated default). */
