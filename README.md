@@ -26,7 +26,9 @@ once; it includes the reset and every layer:
 import '@aicolab/ui-solid/styles.css'
 import { Button, Panel, RichList } from '@aicolab/ui-solid'
 
-<Button colorBase="success" variant="soft" radius="6px">Approve</Button>
+;<Button colorBase="success" variant="soft" radius="6px">
+	Approve
+</Button>
 ```
 
 Browser floor: the Baseline-2026 feature set (`@scope`, `@property`,
@@ -35,14 +37,14 @@ features are gated behind `@supports` and are pure enhancements.
 
 ## Entry points
 
-| Import | What it is |
-|---|---|
-| `@aicolab/ui-solid` | Atoms, molecules and organisms (`Button`, `Panel`, `WorkspaceShell`, `BottomNavigation`, `CommandPalette`, `MonthCalendar`, …) plus `colorTreatmentData`, `defineKnobs`, `mergeKnobStyle` for your own components |
-| `./styles.css`, `./reset.css` | The full layered stylesheet; the reset alone |
-| `./themes/crimson-legal.css`, `./themes/night-ochre.css`, `./themes/brass.css` | Alternative theme roots (brass sets the surface finish: shine, rings, bevel, studs, shadow, lift, squircle corners) |
-| `./depth-card` | The structured depth card |
-| `./prosekit-solid`, `./prosekit-solid/presence`, `./prosekit-solid/block-identity`, `./prosekit-solid/styles.css` | ProseKit editor bindings with yjs presence |
-| `./xp`, `./xp/styles.css` | The Windows XP-flavoured desktop kit |
+| Import                                                                                                            | What it is                                                                                                                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@aicolab/ui-solid`                                                                                               | Atoms, molecules and organisms (`Button`, `Panel`, `WorkspaceShell`, `BottomNavigation`, `CommandPalette`, `MonthCalendar`, …) plus `colorTreatmentData`, `defineKnobs`, `mergeKnobStyle` for your own components |
+| `./styles.css`, `./reset.css`                                                                                     | The full layered stylesheet; the reset alone                                                                                                                                                                      |
+| `./themes/crimson-legal.css`, `./themes/night-ochre.css`, `./themes/brass.css`                                    | Alternative theme roots (brass sets the surface finish: shine, rings, bevel, studs, shadow, lift, squircle corners)                                                                                               |
+| `./depth-card`                                                                                                    | The structured depth card                                                                                                                                                                                         |
+| `./prosekit-solid`, `./prosekit-solid/presence`, `./prosekit-solid/block-identity`, `./prosekit-solid/styles.css` | ProseKit editor bindings with yjs presence                                                                                                                                                                        |
+| `./xp`, `./xp/styles.css`                                                                                         | The Windows XP-flavoured desktop kit                                                                                                                                                                              |
 
 Apps define the semantic `--color-*` family/content palette and font roles
 on a theme root (see `src/styles.css` for the contract), plus three
@@ -71,11 +73,11 @@ gap, and to the inset of whatever holds them.
 Every colour decision is up to three orthogonal choices, passed as props and
 emitted as data attributes:
 
-| Axis | Prop | Values |
-|---|---|---|
-| Family | `colorBase` | `primary` `secondary` `accent` `neutral` `info` `success` `warning` `error` |
-| Strength | `colorLevel` | `50 100 200 … 900 950` (default `500`) |
-| Presentation | `variant` | `solid` `soft` `outline` `ghost` `text` (default `solid`) |
+| Axis         | Prop         | Values                                                                      |
+| ------------ | ------------ | --------------------------------------------------------------------------- |
+| Family       | `colorBase`  | `primary` `secondary` `accent` `neutral` `info` `success` `warning` `error` |
+| Strength     | `colorLevel` | `50 100 200 … 900 950` (default `500`)                                      |
+| Presentation | `variant`    | `solid` `soft` `outline` `ghost` `text` (default `solid`)                   |
 
 A shared resolver stylesheet watches those attributes and computes ~30
 **role variables** on the element: `--ui-surface`/`--ui-ink` (and their
@@ -85,7 +87,7 @@ and so on. **Surfaces and inks travel as pairs** — whenever a rule paints a
 role surface it paints the paired ink in the same breath, which is what makes
 any family × level × variant combination readable without per-combination CSS.
 
-Setting the base-colour attribute opts *any* element in, including plain
+Setting the base-colour attribute opts _any_ element in, including plain
 HTML; in Solid, `colorTreatmentData(props)` emits the attributes from the
 same typed props the built-ins use. Consume roles, never the resolver's
 private inputs — `pnpm check-boundaries` enforces this.
