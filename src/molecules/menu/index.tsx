@@ -108,7 +108,7 @@ export function Menu(props: MenuProps) {
 					</IconButton>
 				}
 			>
-				{(trigger) => trigger()(wiring)}
+				{(trigger) => <>{trigger()(wiring)}</>}
 			</Show>
 			<div
 				{...attributes}
