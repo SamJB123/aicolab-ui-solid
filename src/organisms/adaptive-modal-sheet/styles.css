@@ -30,6 +30,16 @@
 	inherits: false;
 	initial-value: 58rem;
 }
+@property --_ui-sheet-gutter-inline {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 1.5rem;
+}
+@property --_ui-sheet-gutter-block {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 1.5rem;
+}
 
 @scope (.ui-adaptive-modal-sheet) {
 	:scope {
@@ -43,6 +53,15 @@
 		--_ui-sheet-accent: var(--ui-sheet-accent, var(--color-primary));
 		--_ui-sheet-surface: var(--ui-sheet-surface, var(--color-base-100));
 		--_ui-sheet-width: var(--ui-sheet-width, min(58rem, calc(100vw - 1rem), max(58vw, var(--ui-adaptive-modal-sheet-portrait-width))));
+		/* The body's reading gutter, defined here once for every sheet. */
+		--_ui-sheet-gutter-inline: var(--ui-sheet-gutter-inline, clamp(1.25rem, 4vw, 2.6rem));
+		--_ui-sheet-gutter-block: var(--ui-sheet-gutter-block, 1.5rem);
+		/* The sheet is a PLATE (the component marks it data-ui-plate): its
+		   surface is the sheet surface adapter, and it paints the surface
+		   paint and the edge (resolver.css "Surface paint and edge") where it
+		   paints its surface and its shadow; the header is a region of it and
+		   stays flat. */
+		--ui-surface: var(--_ui-sheet-surface);
 		position: fixed;
 		inset: 0 0 0 auto;
 		display: grid;
@@ -57,9 +76,9 @@
 		border: 0;
 		overflow: hidden;
 		border-left: 1px solid color-mix(in oklab, var(--_ui-sheet-accent) 55%, var(--color-border));
-		background: var(--_ui-sheet-surface);
+		background: var(--ui-surface-paint);
 		color: var(--color-base-content);
-		box-shadow: -35px 0 90px rgb(0 0 0 / 0.5);
+		box-shadow: var(--ui-edge), -35px 0 90px rgb(0 0 0 / 0.5);
 		opacity: 1;
 		transform: none;
 		transform-origin: right center;
@@ -198,6 +217,7 @@
 		height: 100%;
 		min-height: 0;
 		max-height: 100%;
+		padding: var(--_ui-sheet-gutter-block) var(--_ui-sheet-gutter-inline) calc(var(--_ui-sheet-gutter-block) * 2);
 		overflow-x: hidden;
 		overflow-y: auto;
 		overscroll-behavior: contain;
@@ -219,9 +239,13 @@
 			height: auto;
 			max-height: 92dvh;
 			border-left: 0;
-			border-radius: var(--r-lg) var(--r-lg) 0 0;
-			background: var(--color-base-300);
+			--_ui-radius: var(--r-lg);
+			border-radius: var(--_ui-radius) var(--_ui-radius) 0 0;
+			corner-shape: var(--s-corner);
+			--ui-surface: var(--color-base-300);
+			background: var(--ui-surface-paint);
 			box-shadow:
+				var(--ui-edge),
 				0 -1px 0 var(--color-border),
 				inset 0 2px 0 var(--_ui-sheet-accent),
 				0 -18px 40px rgb(0 0 0 / 0.35);
@@ -282,6 +306,8 @@
 			--_ui-sheet-accent: attr(data-ui-sheet-accent type(<color>), var(--ui-sheet-accent, var(--color-primary)));
 			--_ui-sheet-surface: attr(data-ui-sheet-surface type(<color>), var(--ui-sheet-surface, var(--color-base-100)));
 			--_ui-sheet-width: attr(data-ui-sheet-width type(<length>), var(--ui-sheet-width, min(58rem, calc(100vw - 1rem), max(58vw, var(--ui-adaptive-modal-sheet-portrait-width)))));
+			--_ui-sheet-gutter-inline: attr(data-ui-sheet-gutter-inline type(<length>), var(--ui-sheet-gutter-inline, clamp(1.25rem, 4vw, 2.6rem)));
+			--_ui-sheet-gutter-block: attr(data-ui-sheet-gutter-block type(<length>), var(--ui-sheet-gutter-block, 1.5rem));
 		}
 		:scope[data-ui-color-base] {
 			--_ui-sheet-header-surface: attr(data-ui-sheet-header-surface type(<color>), var(--ui-sheet-header-surface, var(--ui-color)));

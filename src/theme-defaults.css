@@ -82,7 +82,10 @@
 			oklch(from var(--color-base-100) calc(l - 0.11) calc(c * 1.08) h)
 		);
 		--color-base-content-muted: color-mix(in oklab, var(--color-base-content) 76%, transparent);
-		--color-base-content-faint: color-mix(in oklab, var(--color-base-content) 58%, transparent);
+		/* Faint is the quietest voice that still reads: 66% of the ink clears
+		   4.5:1 on the raised and tinted surfaces of a light scheme, where
+		   58% fell to 4.1. */
+		--color-base-content-faint: color-mix(in oklab, var(--color-base-content) 66%, transparent);
 		--color-primary-content: contrast-color(var(--color-primary));
 		--color-secondary: var(--ui-theme-secondary-default);
 		--color-secondary-content: contrast-color(var(--color-secondary));
@@ -97,7 +100,13 @@
 		--color-border: color-mix(in oklab, var(--color-base-content) 10%, transparent);
 		--color-border-strong: color-mix(in oklab, var(--color-base-content) 20%, transparent);
 		--color-primary-soft: color-mix(in oklab, var(--color-primary) 14%, transparent);
-		--color-ring: var(--color-primary);
+		/* How far a finished plate's edge reaches beyond its box: the three
+		   rings of the surface ladder, summed (resolver.css "Surface paint and
+		   edge" draws the outer ring at this width). Zero at the house look.
+		   A layout that sets plates side by side adds it to their gap and to
+		   the inset of whatever holds them, so neighbouring rings never
+		   touch. */
+		--ui-edge-outset: calc(var(--s-edge-inner) + var(--s-edge-gap) + var(--s-edge-outer));
 		/* Chrome floating over visual media uses the darkest theme anchor as
 		   material and the lightest as ink. It therefore stays legible over an
 		   image/canvas without hardcoding black and white into components. */

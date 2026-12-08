@@ -13,7 +13,7 @@
 // Structural CSS lives in styles.css under "── Facets ──".
 
 import type { JSX } from '@solidjs/web'
-import { createSignal, createUniqueId, For } from 'solid-js'
+import { createSignal, createUniqueId, For, Show } from 'solid-js'
 import {
 	colorTreatmentData,
 	type ClassProp,
@@ -53,13 +53,22 @@ export function Facets(props: {
 	 *  'pill' = content-hugging sliding pill (Segmented-style),
 	 *  'pill-stretch' = sliding pill stretched across the frame. */
 	tabStyle?: FacetTabStyle
+	/** The glyph rail beside the pane (a mouse-only duplicate of the tab
+	 *  row). Default on; off for a short tab row that needs no second way. */
+	rail?: boolean
 	label?: string
 	class?: ClassProp
+	/** The item to show (default the first): a change selects it, and the
+	 *  viewer's own choice stands in between — a host opening its facets on
+	 *  a chosen view, such as a map opened on its widest facet. */
+	openOn?: number
 } & ColorTreatmentProps &
 	KnobProps<typeof knobs.spec>) {
 	const uid = createUniqueId()
 	const anchor = `--facets-${uid}`
-	const [active, setActive] = createSignal(0)
+	// A writable derived signal: re-derived from `openOn` when it changes,
+	// written by the tabs in between.
+	const [active, setActive] = createSignal(() => props.openOn ?? 0)
 	const style = () => props.tabStyle ?? 'bar'
 	const isPill = () => style() !== 'bar'
 
@@ -95,6 +104,7 @@ export function Facets(props: {
 			class={['facets', props.class]}
 			{...colorTreatmentData(props)}
 			{...knobs.attributes(props)}
+			data-ui-plate=""
 			style={mergeKnobStyle(knobs.style(props), undefined)}
 		>
 			<div
@@ -127,6 +137,7 @@ export function Facets(props: {
 								aria-controls={`facets-${uid}-panel`}
 								tabindex={active() === i() ? 0 : -1}
 								class={{ 'facets-tab': true, 'facets-tab-active': active() === i() }}
+								data-ui-plate=""
 								style={active() === i() && isPill() ? `anchor-name:${anchor}` : undefined}
 								ref={el}
 								onClick={() => select(i())}
@@ -138,23 +149,25 @@ export function Facets(props: {
 				</For>
 				{/* Sliding indicator for the pill variants — anchor-positioned to the
 				    active tab; where unsupported the active tab carries the pill look. */}
-				<span class="facets-pill" style={`position-anchor:${anchor}`} aria-hidden="true" />
+				<span class="facets-pill" data-ui-plate="" style={`position-anchor:${anchor}`} aria-hidden="true" />
 			</div>
 			<div class="facets-body">
-				<div class="facets-rail" aria-hidden="true">
-					<For each={props.items}>
-						{(item, i) => (
-							<button
-								type="button"
-								tabindex={-1}
-								class={{ 'facets-rail-btn': true, 'facets-rail-active': active() === i() }}
-								onClick={() => select(i())}
-							>
-								<span>{item.glyph}</span>
-							</button>
-						)}
-					</For>
-				</div>
+				<Show when={props.rail !== false}>
+					<div class="facets-rail" aria-hidden="true">
+						<For each={props.items}>
+							{(item, i) => (
+								<button
+									type="button"
+									tabindex={-1}
+									class={{ 'facets-rail-btn': true, 'facets-rail-active': active() === i() }}
+									onClick={() => select(i())}
+								>
+									<span>{item.glyph}</span>
+								</button>
+							)}
+						</For>
+					</div>
+				</Show>
 				<div
 					class="facets-pane"
 					id={`facets-${uid}-panel`}

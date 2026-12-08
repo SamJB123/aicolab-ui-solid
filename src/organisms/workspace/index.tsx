@@ -203,10 +203,13 @@ export function WorkspaceNavigationItem(props: {
 	muted?: boolean
 	class?: ClassProp
 }) {
+	// A navigation mark is an icon: RichList's mark mode gives it a fixed box,
+	// so every label in the navigation starts on the same x.
 	return (
 		<RichListItem
 			title={props.label}
 			leading={props.mark}
+			leadingWidth="mark"
 			onSelect={props.onSelect}
 			selected={props.current}
 			muted={props.muted}
@@ -236,7 +239,7 @@ export function RaisedSheet(props: {
 }) {
 	const titleId = `ui-raised-sheet-${createUniqueId()}`
 	return (
-		<section class={['ui-raised-sheet', props.class]} role="dialog" aria-labelledby={titleId}>
+		<section class={['ui-raised-sheet', props.class]} data-ui-plate="" role="dialog" aria-labelledby={titleId}>
 			<header class="ui-raised-sheet-header">
 				<h2
 					class="ui-raised-sheet-title"
@@ -264,6 +267,13 @@ export function ResponsiveInspector(props: {
 	/** A stable selection identity. Truthy values bind and raise the inspector. */
 	activeKey?: string | null
 	hidden?: boolean
+	/** On a wide screen the panel can close to a handle on the stage's edge
+	 *  — the label turned on end and a chevron — that opens it again; the
+	 *  host owns the state (it renders its own close inside the content) and
+	 *  is told when the handle is pressed. A narrow screen's sheet keeps its
+	 *  own detents and ignores this. */
+	collapsed?: boolean
+	onExpand?: () => void
 	/** Reports how many pixels of the stage this inspector currently COVERS
 	 * from the bottom: the sheet's target height on narrow viewports (live
 	 * during grip drags), 0 in side-panel mode where the panel shrinks the
@@ -395,11 +405,28 @@ export function ResponsiveInspector(props: {
 			data-detent={detent()}
 			data-bound={props.activeKey ? '' : undefined}
 			data-hidden={props.hidden ? '' : undefined}
+			data-collapsed={props.collapsed ? '' : undefined}
 			style={dragHeight() !== null ? { height: `${dragHeight()}px` } : undefined}
 			ref={(element) => {
 				root = element
 			}}
 		>
+			<Show when={props.collapsed && props.onExpand}>
+				{(expand) => (
+					<button
+						type="button"
+						class="ui-responsive-inspector-handle"
+						aria-expanded="false"
+						aria-label={`Show ${props.label}`}
+						onClick={() => expand()()}
+					>
+						<span class="ui-responsive-inspector-handle-chevron" aria-hidden="true">
+							‹
+						</span>
+						<span class="ui-responsive-inspector-handle-word">{props.label}</span>
+					</button>
+				)}
+			</Show>
 			<button
 				type="button"
 				class="ui-responsive-inspector-grip"
@@ -421,11 +448,13 @@ export function InspectorHeader(props: {
 	children?: JSX.Element
 }) {
 	// Single-eval slot resolution — see WorkspaceNavigation.
+	const eyebrow = children(() => props.eyebrow)
+	const title = children(() => props.title)
 	const description = children(() => props.children)
 	return (
 		<header class="ui-inspector-header">
-			{props.eyebrow}
-			<h2 class="ui-inspector-title">{props.title}</h2>
+			{eyebrow()}
+			<h2 class="ui-inspector-title">{title()}</h2>
 			<Show when={description()}>
 				<div class="ui-inspector-description">{description()}</div>
 			</Show>

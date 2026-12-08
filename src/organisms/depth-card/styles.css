@@ -106,15 +106,24 @@
 	   corners come from border-radius alone, and face content is INSET (own
 	   radii), so nothing needs clipping. Free-form slot consumers with
 	   full-bleed content must round/clip it themselves. */
-	border-radius: var(--_ui-depth-radius);
-	background: var(--_ui-depth-surface);
-	box-shadow: inset 0 0 0 1px var(--color-border);
+	/* Each face is a PLATE (the component marks them data-ui-plate): its
+	   surface is the face surface adapter, inside a treated card its rim is
+	   the family colour, and it paints the surface paint and the edge
+	   (resolver.css "Surface paint and edge") where it paints its surface
+	   and its ring. */
+	--ui-surface: var(--_ui-depth-surface);
+	--_ui-radius: var(--_ui-depth-radius);
+	border-radius: var(--_ui-radius);
+	corner-shape: var(--s-corner);
+	background: var(--ui-surface-paint);
+	box-shadow: var(--ui-edge), inset 0 0 0 1px var(--color-border);
 	backface-visibility: hidden;
 	transform-style: preserve-3d;
 	transition: transform 0.6s cubic-bezier(0.4, 0.1, 0.2, 1);
 }
 :scope[data-ui-color-base] .dc-face {
-	box-shadow: inset 0 0 0 1px var(--ui-border);
+	--ui-edge-source: var(--ui-color-foreground);
+	box-shadow: var(--ui-edge), inset 0 0 0 1px var(--ui-border);
 }
 :scope .dc-back {
 	transform: rotateY(180deg);
@@ -126,12 +135,17 @@
 	transform: rotateY(0deg);
 }
 /* Pointer-angled conic edge glow (the GlowingEffect heir): a masked ring that
-   brightens on hover, its bright arc facing the cursor. */
+   brightens on hover, its bright arc facing the cursor. It traces the face's
+   PAINTED edge: the theme's rings reach --ui-edge-outset beyond the box, so
+   the ring sits that far out, its corners grown by the same amount. (The
+   face's radius carrier does not inherit; the inheriting adapter is read.) */
 :scope .dc-face::after {
 	content: "";
 	position: absolute;
-	inset: 0;
-	border-radius: inherit;
+	inset: calc(-1 * var(--ui-edge-outset));
+	border-radius: calc(var(--_ui-depth-radius) + var(--ui-edge-outset));
+	/* The same corner SHAPE as the face, or a squircle edge meets a round ring. */
+	corner-shape: var(--s-corner);
 	padding: 1.5px;
 	background: conic-gradient(
 		from var(--dc-angle),
@@ -197,10 +211,14 @@
 }
 :scope[data-ui-color-base] .dc-sf-title { color: var(--ui-ink); }
 :scope[data-ui-color-base] .dc-sf-desc { color: var(--ui-ink-muted); }
+/* The media's height is its flex basis, and it grows: when the back face
+   is the taller one the front has slack below the media, and the media
+   takes it instead of leaving a blank band; where the faces match it is
+   exactly the knob's height. The icon's row below keeps the foot clear. */
 .dc-sf-media {
 	position: relative;
+	flex: 1 0 var(--_ui-depth-media-height);
 	margin-top: 1rem;
-	height: var(--_ui-depth-media-height);
 	border-radius: var(--_ui-depth-media-radius);
 	overflow: hidden;
 	transform: translateZ(50px);
@@ -232,13 +250,14 @@
 	color: #fff;
 	pointer-events: none;
 }
+/* The icon is the face's last row, in flow, so the media above it grows
+   only into the slack and never over it. */
 .dc-sf-icon {
-	position: absolute;
-	bottom: 0.375rem;
-	left: 0;
 	display: flex;
+	flex: none;
 	width: 100%;
 	justify-content: center;
+	padding-top: 0.75rem;
 	color: var(--color-base-content-muted);
 	backface-visibility: hidden;
 }
@@ -272,6 +291,9 @@
 	padding: 1rem var(--_ui-depth-pad);
 	background: var(--_ui-depth-band-surface);
 	border-radius: var(--_ui-depth-radius) var(--_ui-depth-radius) 0 0;
+	/* The face's corner SHAPE too, or a round band leaves the face's squircle
+	   corners showing past it. */
+	corner-shape: var(--s-corner);
 }
 :scope .dc-sb-title {
 	margin: 0;

@@ -1,6 +1,6 @@
 /** @jsxImportSource @solidjs/web */
-import type { JSX } from '@solidjs/web'
-import { createUniqueId, omit, Show } from 'solid-js'
+import { Dynamic, type JSX } from '@solidjs/web'
+import { type Component, createUniqueId, omit, Show } from 'solid-js'
 import { IconButton } from '../../atoms/icon-button'
 import {
 	colorTreatmentData,
@@ -79,8 +79,8 @@ export function Menu(props: MenuProps) {
 		const list = items(event.currentTarget)
 		if (list.length === 0) return
 		event.preventDefault()
-		const active = document.activeElement as HTMLElement | null
-		const index = active ? list.indexOf(active) : -1
+		const active = document.activeElement
+		const index = active instanceof HTMLElement ? list.indexOf(active) : -1
 		const next =
 			event.key === 'Home'
 				? 0
@@ -108,7 +108,7 @@ export function Menu(props: MenuProps) {
 					</IconButton>
 				}
 			>
-				{(trigger) => trigger()(wiring)}
+				{(trigger) => <>{trigger()(wiring)}</>}
 			</Show>
 			<div
 				{...attributes}
@@ -125,6 +125,7 @@ export function Menu(props: MenuProps) {
 				popover="auto"
 				role="menu"
 				aria-label={props.label}
+				data-ui-plate=""
 				class={['ui-anchored', 'ui-menu', props.class]}
 				style={mergeKnobStyle(knobs.style(props), {
 					'position-anchor': anchor,
@@ -148,7 +149,54 @@ const itemKnobs = defineKnobs('ui-menuitem', {
 	hoverSurface: '<color>',
 })
 
-type MenuItemProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'class'> & {
+/** What a `linkComponent` receives — exactly what makes its anchor a menu
+ * item: the item's class as one string, its menu role, its roving tabindex,
+ * its style, its data attributes (the knobs' and the danger mark), and the
+ * click that closes the menu. */
+export interface MenuItemLinkProps {
+	class: string
+	role: 'menuitem'
+	tabindex: number
+	style: JSX.CSSProperties | string
+	onClick: (event: MouseEvent & { currentTarget: HTMLElement }) => void
+	children: JSX.Element
+	[data: `data-${string}`]: string | undefined
+}
+
+/** A class prop as one string (for a link component that joins its own classes onto it). */
+const classText = (...parts: (ClassProp | undefined)[]): string =>
+	parts
+		.flatMap((part) =>
+			part === undefined
+				? []
+				: typeof part === 'string'
+					? [part]
+					: Object.entries(part).flatMap(([name, on]) => (on ? [name] : [])),
+		)
+		.join(' ')
+
+/** An item that is its own element: a button, or a plain `<a href>`. */
+type MenuItemElementProps = Omit<
+	JSX.ButtonHTMLAttributes<HTMLButtonElement> & JSX.AnchorHTMLAttributes<HTMLAnchorElement>,
+	'class'
+> & {
+	href?: string
+	linkComponent?: undefined
+}
+
+/** An item rendered through the host's own link component (a client router's
+ * Link), so choosing it navigates in the app with no page load and the router
+ * marks the current one. The component receives MenuItemLinkProps; where it
+ * goes, and any other attribute of its anchor, is the host's, closed over by
+ * the component it passes. */
+type MenuItemLinkComponentProps = {
+	linkComponent: Component<MenuItemLinkProps>
+	href?: undefined
+	style?: JSX.CSSProperties | string
+	children?: JSX.Element
+}
+
+type MenuItemProps = (MenuItemElementProps | MenuItemLinkComponentProps) & {
 	class?: ClassProp
 	onSelect?: () => void
 	/** Destructive action styling (error family). */
@@ -163,6 +211,8 @@ export function MenuItem(props: MenuItemProps) {
 		'class',
 		'style',
 		'children',
+		'href',
+		'linkComponent',
 		'onSelect',
 		'danger',
 		'glyph',
@@ -170,21 +220,8 @@ export function MenuItem(props: MenuItemProps) {
 		'radius',
 		'hoverSurface',
 	)
-	return (
-		<button
-			{...attributes}
-			{...itemKnobs.attributes(props)}
-			type="button"
-			role="menuitem"
-			tabindex={-1}
-			class={['ui-menu-item', props.class]}
-			style={mergeKnobStyle(itemKnobs.style(props), props.style)}
-			data-danger={props.danger ? '' : undefined}
-			onClick={(event) => {
-				event.currentTarget.closest<HTMLElement & { hidePopover(): void }>('[popover]')?.hidePopover()
-				props.onSelect?.()
-			}}
-		>
+	const body = () => (
+		<>
 			<Show when={props.glyph}>
 				{(glyph) => (
 					<span class="ui-menu-item-glyph" aria-hidden="true">
@@ -193,7 +230,65 @@ export function MenuItem(props: MenuItemProps) {
 				)}
 			</Show>
 			<span class="ui-menu-item-label">{props.children}</span>
-		</button>
+		</>
+	)
+	const activate = (event: MouseEvent & { currentTarget: HTMLElement }): void => {
+		event.currentTarget.closest<HTMLElement & { hidePopover(): void }>('[popover]')?.hidePopover()
+		props.onSelect?.()
+	}
+	return (
+		<Show
+			when={props.linkComponent}
+			fallback={
+				<Show
+					when={props.href !== undefined}
+					fallback={
+						<button
+							{...attributes}
+							{...itemKnobs.attributes(props)}
+							type="button"
+							role="menuitem"
+							tabindex={-1}
+							class={['ui-menu-item', props.class]}
+							style={mergeKnobStyle(itemKnobs.style(props), props.style)}
+							data-danger={props.danger ? '' : undefined}
+							onClick={activate}
+						>
+							{body()}
+						</button>
+					}
+				>
+					<a
+						{...attributes}
+						{...itemKnobs.attributes(props)}
+						href={props.href}
+						role="menuitem"
+						tabindex={-1}
+						class={['ui-menu-item', props.class]}
+						style={mergeKnobStyle(itemKnobs.style(props), props.style)}
+						data-danger={props.danger ? '' : undefined}
+						onClick={activate}
+					>
+						{body()}
+					</a>
+				</Show>
+			}
+		>
+			{(link) => (
+				<Dynamic
+					component={link()}
+					{...itemKnobs.attributes(props)}
+					role="menuitem"
+					tabindex={-1}
+					class={classText('ui-menu-item', props.class)}
+					style={mergeKnobStyle(itemKnobs.style(props), props.style)}
+					data-danger={props.danger ? '' : undefined}
+					onClick={activate}
+				>
+					{body()}
+				</Dynamic>
+			)}
+		</Show>
 	)
 }
 

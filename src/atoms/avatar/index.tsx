@@ -37,6 +37,11 @@ type AvatarProps = Omit<JSX.HTMLAttributes<HTMLSpanElement>, 'class'> & {
 	name: string
 	image?: string | null
 	referrerPolicy?: JSX.ImgHTMLAttributes<HTMLImageElement>['referrerpolicy']
+	/** How the image is requested: `anonymous` fetches it in CORS mode, which
+	 *  a cross-origin-isolated page needs for an image of another origin that
+	 *  sends CORS headers but no Cross-Origin-Resource-Policy. Unsaid: an
+	 *  ordinary request. */
+	crossOrigin?: JSX.ImgHTMLAttributes<HTMLImageElement>['crossorigin']
 	status?: StatusVisual
 	/** Bare number = px (legacy convention); measurements/vars also accepted. */
 	size?: number | UiLength
@@ -56,6 +61,7 @@ export function Avatar(props: AvatarProps) {
 		'name',
 		'image',
 		'referrerPolicy',
+		'crossOrigin',
 		'status',
 		'size',
 		'ink',
@@ -86,6 +92,7 @@ export function Avatar(props: AvatarProps) {
 							src={source()}
 							alt=""
 							referrerpolicy={props.referrerPolicy}
+							crossorigin={props.crossOrigin}
 						/>
 					)}
 				</Show>

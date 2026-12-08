@@ -17,12 +17,13 @@
 // look is byte-identical; a treated card derives its scheme from the family.
 
 import type { JSX } from '@solidjs/web'
-import { createEffect, onCleanup, Show } from 'solid-js'
+import { createEffect, onSettled, Show } from 'solid-js'
 import {
 	colorTreatmentData,
 	type ClassProp,
 	type ColorTreatmentProps,
 } from '../../shared/color-treatment'
+import { cssColorToRgb } from '../../shared/css-color'
 import { defineKnobs, mergeKnobStyle, type KnobProps } from '../../shared/knobs'
 import {
 	type BackgroundStyle,
@@ -49,27 +50,9 @@ const knobs = defineKnobs('ui-depth', {
 	schemeAccent: '<color>',
 })
 
-/* Normalise ANY computed CSS colour (oklch/oklab/color-mix output) to an
-   "rgb(r, g, b)" string THREE.Color can parse. fillStyle keeps its previous
-   value on invalid input, so a failed parse yields the fallback black. */
-let parseCanvas: CanvasRenderingContext2D | null = null
-const cssColorToRgb = (css: string): string | null => {
-	if (!parseCanvas) {
-		const canvas = document.createElement('canvas')
-		canvas.width = 1
-		canvas.height = 1
-		parseCanvas = canvas.getContext('2d', { willReadFrequently: true })
-	}
-	const ctx = parseCanvas
-	if (!ctx || !css) return null
-	ctx.fillStyle = '#000'
-	ctx.fillStyle = css
-	ctx.fillRect(0, 0, 1, 1)
-	const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
-	return `rgb(${r}, ${g}, ${b})`
-}
-
-/** Read the stylesheet-resolved scheme adapters off the (laid-out) canvas. */
+/** Read the stylesheet-resolved scheme adapters off the (laid-out) canvas,
+ *  each normalised to the "rgb(r, g, b)" THREE.Color parses
+ *  (shared/css-color.ts). */
 const resolveSchemeFromCss = async (element: HTMLElement): Promise<ColorScheme | null> => {
 	await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 	const computed = getComputedStyle(element)
@@ -163,7 +146,7 @@ export function DepthCard(props: {
 			onClick={onClick}
 		>
 			<div class="dc-inner">
-				<div class="dc-face dc-front">
+				<div class="dc-face dc-front" data-ui-plate="">
 					<Show when={props.content} fallback={props.front?.()}>
 						{(c) => (
 							<StructuredFront
@@ -185,7 +168,7 @@ export function DepthCard(props: {
 					</Show>
 				</div>
 				<Show when={hasBack()}>
-					<div class="dc-face dc-back">
+					<div class="dc-face dc-back" data-ui-plate="">
 						<Show when={props.content} fallback={props.back?.()}>
 							{(c) => <StructuredBack content={c()} core={core} />}
 						</Show>
@@ -202,17 +185,36 @@ function StructuredFront(props: {
 	content: DepthCardContent
 	schemeSignature: () => string
 }) {
-	const c = props.content
 	let bgHandle: Promise<CardBackgroundHandle | null> | null = null
 	let bgCanvas: HTMLCanvasElement | undefined
+
+	// Animated generated background, mounted once the canvas exists (client
+	// only; the TSL renderer chunk loads lazily on first card). Without an
+	// explicit scheme, the CSS→TSL bridge derives one from the resolved
+	// adapters (family when treated). The content is read in the compute
+	// phase; the apply phase works with those plain values.
+	createEffect(
+		() => ({
+			scheme: props.content.colorScheme,
+			style: props.content.backgroundStyle ?? 'gradient',
+		}),
+		(content) => {
+			const el = bgCanvas
+			if (!el || bgHandle) return
+			bgHandle = (async () => {
+				const scheme = content.scheme ?? (await resolveSchemeFromCss(el)) ?? 'emerald'
+				return mountCardBackground(el, content.style, scheme)
+			})()
+		},
+	)
 
 	// Reactive bridge: a treatment/scheme-knob change re-derives the scheme
 	// from the resolved CSS adapters and re-points the running animation.
 	// (Explicit content.colorScheme opts out — that path is caller-owned.)
 	createEffect(
-		() => props.schemeSignature(),
-		() => {
-			if (c.colorScheme || !bgCanvas || !bgHandle) return
+		() => ({ signature: props.schemeSignature(), explicit: props.content.colorScheme !== undefined }),
+		(now) => {
+			if (now.explicit || !bgCanvas || !bgHandle) return
 			const el = bgCanvas
 			void (async () => {
 				const [handle, scheme] = await Promise.all([bgHandle, resolveSchemeFromCss(el)])
@@ -221,35 +223,30 @@ function StructuredFront(props: {
 		},
 	)
 
+	// The background renderer goes with the card. Registered here, not in the
+	// canvas's ref: refs run unowned, so a cleanup there never runs.
+	onSettled(() => () => {
+		void bgHandle?.then((bg) => bg?.dispose())
+		bgHandle = null
+	})
+
 	return (
 		<div class="dc-sf">
-			<h4 class="dc-sf-title">{c.title}</h4>
-			<p class="dc-sf-desc">{c.description}</p>
+			<h4 class="dc-sf-title">{props.content.title}</h4>
+			<p class="dc-sf-desc">{props.content.description}</p>
 			<div class="dc-sf-media">
 				<Show
-					when={c.image}
+					when={props.content.image}
 					fallback={
 						<>
+							{/* the background mounts on it from the effect above; a ref reads nothing */}
 							<canvas
 								class="dc-sf-bgc"
 								ref={(el) => {
-									// Animated generated background (client-only mount; the
-									// TSL renderer chunk loads lazily on first card). Without
-									// an explicit scheme, the CSS→TSL bridge derives one from
-									// the resolved adapters (family when treated).
 									bgCanvas = el
-									bgHandle = (async () => {
-										const scheme =
-											c.colorScheme ?? (await resolveSchemeFromCss(el)) ?? 'emerald'
-										return mountCardBackground(el, c.backgroundStyle ?? 'gradient', scheme)
-									})()
-									onCleanup(() => {
-										void bgHandle?.then((bg) => bg?.dispose())
-										bgHandle = null
-									})
 								}}
 							/>
-							<Show when={c.icon}>
+							<Show when={props.content.icon}>
 								{(name) => (
 									<span class="dc-sf-bg-icon" aria-hidden="true">
 										<CardIcon name={name()} size={64} />
@@ -259,10 +256,12 @@ function StructuredFront(props: {
 						</>
 					}
 				>
-					{(src) => <img class="dc-sf-img" src={src()} alt={c.imageAlt ?? c.title} />}
+					{(src) => (
+						<img class="dc-sf-img" src={src()} alt={props.content.imageAlt ?? props.content.title} />
+					)}
 				</Show>
 			</div>
-			<Show when={c.icon}>
+			<Show when={props.content.icon}>
 				{(name) => (
 					<span class="dc-sf-icon">
 						<CardIcon name={name()} size={32} />
@@ -274,10 +273,9 @@ function StructuredFront(props: {
 }
 
 function StructuredBack(props: { content: DepthCardContent; core: DepthCardCore }) {
-	const c = props.content
 	return (
 		<div class="dc-sb">
-			<Show when={c.icon}>
+			<Show when={props.content.icon}>
 				{(name) => (
 					<span class="dc-sb-watermark" aria-hidden="true">
 						<CardIcon name={name()} size={32} />
@@ -285,12 +283,12 @@ function StructuredBack(props: { content: DepthCardContent; core: DepthCardCore 
 				)}
 			</Show>
 			<div class="dc-sb-band">
-				<h4 class="dc-sb-title">{c.title}</h4>
+				<h4 class="dc-sb-title">{props.content.title}</h4>
 				<button type="button" class="dc-sb-return" onClick={() => props.core.flip()}>
 					← Back
 				</button>
 			</div>
-			<div class="dc-sb-body">{c.back?.()}</div>
+			<div class="dc-sb-body">{props.content.back?.()}</div>
 		</div>
 	)
 }

@@ -19,26 +19,30 @@ Solid 1.x, and it lists the exact corrections.
 Mount with Solid's render, never ReactDOM:
 
 ```jsx
-const { Panel, Chip, Button, Solid, SolidWeb } = window.AicolabUiSolid;
-const { createSignal } = Solid;
+const { Panel, Chip, Button, Solid, SolidWeb } = window.AicolabUiSolid
+const { createSignal } = Solid
 
 function App() {
-  const [open, setOpen] = createSignal(false);          // read via open(), NOT open
-  return (
-    <Panel title="Broadcast" kicker="channel two" glow
-           action={() => <Chip tone="live">on air</Chip>}>
-      <p style={{ margin: '0 0 16px', 'font-size': '0.875rem', color: 'var(--c-muted)' }}>
-        Streaming to 312 listeners.
-      </p>
-      <div style={{ 'align-self': 'flex-start' }}>
-        <Button variant="primary" onClick={() => setOpen(!open())}>
-          Open studio view
-        </Button>
-      </div>
-    </Panel>
-  );
+	const [open, setOpen] = createSignal(false) // read via open(), NOT open
+	return (
+		<Panel
+			title="Broadcast"
+			kicker="channel two"
+			glow
+			action={() => <Chip tone="live">on air</Chip>}
+		>
+			<p style={{ margin: '0 0 16px', 'font-size': '0.875rem', color: 'var(--c-muted)' }}>
+				Streaming to 312 listeners.
+			</p>
+			<div style={{ 'align-self': 'flex-start' }}>
+				<Button variant="primary" onClick={() => setOpen(!open())}>
+					Open studio view
+				</Button>
+			</div>
+		</Panel>
+	)
 }
-SolidWeb.render(() => <App />, document.getElementById('app'));
+SolidWeb.render(() => <App />, document.getElementById('app'))
 ```
 
 Solid-2 rules that most often trip codegen (details + more in the cheatsheet):
@@ -69,7 +73,12 @@ not exist and will silently do nothing. Three styling surfaces exist:
      `--color-neutral`, `--color-info`, `--color-success`, `--color-warning`,
      and `--color-error`, each paired with `--color-*-content`
    - hairlines `--color-border` / `--color-border-strong`
-	- font roles `--font-display` / `--font-sans` / `--font-data`, plus
+   - the surface finish `--s-grade`, `--s-grade-angle`, `--s-edge-inner`,
+     `--s-edge-gap`, `--s-edge-outer`, `--s-bevel`, `--s-stud`, `--s-shadow`,
+     `--s-lift`, `--s-corner` — how every plate is finished (a theme sets
+     them; components read the derived `--ui-surface-paint` / `--ui-edge`;
+     never paint a shine, ring or bevel by hand)
+   - font roles `--font-display` / `--font-sans` / `--font-data`, plus
      optional `--font-label` for the micro-label voice (eyebrows, chips,
      panel kickers, field labels) — unset it falls back to `--font-data`
 3. **Inline `style={{ ... }}` for layout glue and one-off text styling** —

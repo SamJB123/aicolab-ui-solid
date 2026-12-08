@@ -26,7 +26,9 @@ once; it includes the reset and every layer:
 import '@aicolab/ui-solid/styles.css'
 import { Button, Panel, RichList } from '@aicolab/ui-solid'
 
-<Button colorBase="success" variant="soft" radius="6px">Approve</Button>
+;<Button colorBase="success" variant="soft" radius="6px">
+	Approve
+</Button>
 ```
 
 Browser floor: the Baseline-2026 feature set (`@scope`, `@property`,
@@ -35,28 +37,47 @@ features are gated behind `@supports` and are pure enhancements.
 
 ## Entry points
 
-| Import | What it is |
-|---|---|
-| `@aicolab/ui-solid` | Atoms, molecules and organisms (`Button`, `Panel`, `WorkspaceShell`, `BottomNavigation`, `CommandPalette`, `MonthCalendar`, …) plus `colorTreatmentData`, `defineKnobs`, `mergeKnobStyle` for your own components |
-| `./styles.css`, `./reset.css` | The full layered stylesheet; the reset alone |
-| `./themes/crimson-legal.css` | An alternative theme root |
-| `./depth-card` | The structured depth card |
-| `./prosekit-solid`, `./prosekit-solid/presence`, `./prosekit-solid/block-identity`, `./prosekit-solid/styles.css` | ProseKit editor bindings with yjs presence |
-| `./xp`, `./xp/styles.css` | The Windows XP-flavoured desktop kit |
+| Import                                                                                                            | What it is                                                                                                                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@aicolab/ui-solid`                                                                                               | Atoms, molecules and organisms (`Button`, `Panel`, `WorkspaceShell`, `BottomNavigation`, `CommandPalette`, `MonthCalendar`, …) plus `colorTreatmentData`, `defineKnobs`, `mergeKnobStyle` for your own components |
+| `./styles.css`, `./reset.css`                                                                                     | The full layered stylesheet; the reset alone                                                                                                                                                                      |
+| `./themes/crimson-legal.css`, `./themes/night-ochre.css`, `./themes/brass.css`                                    | Alternative theme roots (brass sets the surface finish: shine, rings, bevel, studs, shadow, lift, squircle corners)                                                                                               |
+| `./depth-card`                                                                                                    | The structured depth card                                                                                                                                                                                         |
+| `./prosekit-solid`, `./prosekit-solid/presence`, `./prosekit-solid/block-identity`, `./prosekit-solid/styles.css` | ProseKit editor bindings with yjs presence                                                                                                                                                                        |
+| `./xp`, `./xp/styles.css`                                                                                         | The Windows XP-flavoured desktop kit                                                                                                                                                                              |
 
 Apps define the semantic `--color-*` family/content palette and font roles
-on a theme root (see `src/styles.css` for the contract).
+on a theme root (see `src/styles.css` for the contract), plus three
+ladders: the type scale (`--t-*`), the corner radii (`--r-*`) and the
+surface finish (`--s-*`: how every plate — a panel, a card, a chip, a
+button, a popover — is finished; its defaults are the flat house look, and
+the resolver derives each plate's `--ui-surface-paint` and `--ui-edge`
+from them, so components never paint a finish of their own).
+
+An app's own surfaces take the finish the same way: put `data-ui-plate` on
+the element, name its surface in `--ui-surface` when it is not
+`--color-base-100`, state its corner once in `--_ui-radius` and paint
+`border-radius: var(--_ui-radius)` from it (the corner studs are placed
+from that same value and the theme's corner shape), and paint
+`background: var(--ui-surface-paint)`, `box-shadow: var(--ui-edge), <its
+ring>` and `corner-shape: var(--s-corner)`; lift it on hover with
+`translate: 0 calc(-1 * var(--s-lift))`. Without the attribute nothing
+derives the two roles on that element, so a theme's finish never reaches
+it; without the corner the studs sit where they would on a square plate.
+A finished edge reaches `--ui-edge-outset` beyond the plate's box (zero at
+the house look): a layout that sets plates side by side adds it to their
+gap, and to the inset of whatever holds them.
 
 ## The three-axis colour system
 
 Every colour decision is up to three orthogonal choices, passed as props and
 emitted as data attributes:
 
-| Axis | Prop | Values |
-|---|---|---|
-| Family | `colorBase` | `primary` `secondary` `accent` `neutral` `info` `success` `warning` `error` |
-| Strength | `colorLevel` | `50 100 200 … 900 950` (default `500`) |
-| Presentation | `variant` | `solid` `soft` `outline` `ghost` `text` (default `solid`) |
+| Axis         | Prop         | Values                                                                      |
+| ------------ | ------------ | --------------------------------------------------------------------------- |
+| Family       | `colorBase`  | `primary` `secondary` `accent` `neutral` `info` `success` `warning` `error` |
+| Strength     | `colorLevel` | `50 100 200 … 900 950` (default `500`)                                      |
+| Presentation | `variant`    | `solid` `soft` `outline` `ghost` `text` (default `solid`)                   |
 
 A shared resolver stylesheet watches those attributes and computes ~30
 **role variables** on the element: `--ui-surface`/`--ui-ink` (and their
@@ -66,7 +87,7 @@ and so on. **Surfaces and inks travel as pairs** — whenever a rule paints a
 role surface it paints the paired ink in the same breath, which is what makes
 any family × level × variant combination readable without per-combination CSS.
 
-Setting the base-colour attribute opts *any* element in, including plain
+Setting the base-colour attribute opts _any_ element in, including plain
 HTML; in Solid, `colorTreatmentData(props)` emits the attributes from the
 same typed props the built-ins use. Consume roles, never the resolver's
 private inputs — `pnpm check-boundaries` enforces this.

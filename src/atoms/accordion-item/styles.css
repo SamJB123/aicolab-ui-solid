@@ -75,8 +75,12 @@
 		--_ui-acc-body-ink: var(--ui-acc-body-ink, var(--color-base-content-muted));
 		--_ui-acc-body-surface: var(--ui-acc-body-surface, color-mix(in oklab, var(--color-base-content) 4%, transparent));
 		--_ui-acc-divider: var(--ui-acc-divider, var(--color-border));
+		/* The item's own corner is the inherited radius carrier (the summary
+		   and body read the carrier for theirs). */
+		--_ui-radius: var(--_ui-acc-radius);
 		border-bottom: 1px solid var(--_ui-acc-divider);
-		border-radius: var(--_ui-acc-radius);
+		border-radius: var(--_ui-radius);
+		corner-shape: var(--s-corner);
 		/* Compatibility note: unsupported engines still use native <details> and
 		   simply snap between closed/open sizes. Remove this note/gating concern
 		   once interpolate-size is Baseline. */
@@ -94,8 +98,12 @@
 		--_ui-acc-body-ink: var(--ui-acc-body-ink, var(--ui-ink-muted));
 		--_ui-acc-body-surface: var(--ui-acc-body-surface, var(--ui-surface-inset));
 		--_ui-acc-divider: var(--ui-acc-divider, var(--ui-border));
-		background: var(--ui-surface);
+		/* A treated item is a PLATE: the surface paint and the edge
+		   (resolver.css "Surface paint and edge") where the surface is
+		   painted; the summary and body are its regions and stay flat. */
+		background: var(--ui-surface-paint);
 		color: var(--ui-ink);
+		box-shadow: var(--ui-edge);
 	}
 	:scope summary {
 		display: flex;
@@ -104,6 +112,7 @@
 		gap: var(--_ui-acc-gap);
 		padding: var(--_ui-acc-pad-block) var(--_ui-acc-pad-inline);
 		border-radius: var(--_ui-acc-radius);
+		corner-shape: var(--s-corner);
 		cursor: pointer;
 		list-style: none;
 		color: var(--color-base-content);
@@ -171,6 +180,9 @@
 	:scope .ui-acc-body {
 		padding: 0.9rem var(--_ui-acc-pad-inline) 1.25rem;
 		border-radius: 0 0 var(--_ui-acc-radius) var(--_ui-acc-radius);
+		/* The item's corner SHAPE too, or a round wash leaves the item's
+		   squircle corners showing past it. */
+		corner-shape: var(--s-corner);
 		background: var(--_ui-acc-body-surface);
 		color: var(--_ui-acc-body-ink);
 		line-height: 1.65;

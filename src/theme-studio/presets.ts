@@ -1,4 +1,4 @@
-// Theme Lab preset swatches — curated starting points for the token contract.
+// Theme studio preset swatches — curated starting points for the token contract.
 //
 // Light and dark presets are INDEPENDENT rails. Each preset authors only the
 // four core theme anchors for one scheme: surface, content, primary and
@@ -12,9 +12,12 @@
 // lean on weight/size where they're used as ink.
 //
 // MARIGOLD, the original stand-out of this rail, was PROMOTED to the
-// canonical light scheme (2026-08-07) — it now lives in theme-defaults.css and
-// appears as the canonical card at the head of the light rail rather than
-// as an entry here.
+// canonical light scheme (2026-08-07) — it now lives in theme-defaults.css.
+// The studio heads each rail with the host's own theme and ui-solid's
+// defaults, both read from the stylesheets rather than restated here.
+//
+// The keys are the `key`s of COLOR_ANCHORS (contract.ts), which maps each to
+// its custom property.
 
 export type SchemeValues = {
 	base: string
@@ -29,14 +32,52 @@ export type SchemeValues = {
 	error?: string
 }
 
+/** A surface finish (properties.css `--s-*`): the same in both schemes, so a
+ *  card that carries one sets it whole, alongside its scheme's colours. */
+export type ThemeFinish = ReadonlyMap<`--s-${string}`, string>
+
 export type ThemePreset = {
 	name: string
 	/** One-line mood description shown on the swatch card. */
 	note: string
 	values: SchemeValues
+	/** The finish a shipped theme sets; absent, a card leaves the finish as it is. */
+	finish?: ThemeFinish
 }
 
+/** The shipped `themes/brass.css` finish (its `--s-*` block is the source;
+ *  this restates it the way the brass cards restate its colours). */
+const BRASS_FINISH: ThemeFinish = new Map<`--s-${string}`, string>([
+	['--s-grade', '1'],
+	['--s-grade-angle', '160deg'],
+	['--s-edge-inner', '1.5px'],
+	['--s-edge-gap', '1.5px'],
+	['--s-edge-outer', '1px'],
+	['--s-bevel', '1'],
+	['--s-stud', '2px'],
+	['--s-shadow', '1'],
+	['--s-lift', '1px'],
+	['--s-corner', 'squircle'],
+])
+
 export const LIGHT_PRESETS: ThemePreset[] = [
+	{
+		// The shipped `themes/brass.css`, light side: the chessboard HUD's
+		// parchment with the gold deepened to carry as ink (3.7:1, the rail's
+		// chroma-over-contrast rule), the dialogue's moss and the plates'
+		// leather as the pinned families.
+		name: 'Brass Parchment',
+		note: 'Shipped theme — the walking worlds’ parchment, deep gold, the brass finish',
+		values: {
+			base: '#f8eed6',
+			content: '#2a1f0c',
+			primary: '#ae6a00',
+			success: '#3d8634',
+			secondary: '#2e5a24',
+			accent: '#7a5a2a',
+		},
+		finish: BRASS_FINISH,
+	},
 	{
 		name: 'Honey Pop',
 		note: 'Warm white, saturated honey amber',
@@ -141,6 +182,21 @@ export const LIGHT_PRESETS: ThemePreset[] = [
 
 export const DARK_PRESETS: ThemePreset[] = [
 	{
+		// The shipped `themes/brass.css`, dark side: the HUD's plate and cream
+		// ink under the marigold gold, with its moss and leather families.
+		name: 'Brass Plate',
+		note: 'Shipped theme — the walking worlds’ plate, marigold gold, the brass finish',
+		values: {
+			base: '#1b160b',
+			content: '#fff4dc',
+			primary: '#e8b04c',
+			success: '#7fd67a',
+			secondary: '#9fd68a',
+			accent: '#c9b48a',
+		},
+		finish: BRASS_FINISH,
+	},
+	{
 		name: 'Midnight Hive',
 		note: 'Near-black warmth, lantern gold',
 		values: {
@@ -217,6 +273,7 @@ export const DARK_PRESETS: ThemePreset[] = [
 			base: '#1a222c',
 			content: '#dfe6ec',
 			primary: '#f0b83d',
+			secondary: '#005682',
 			success: '#6fb392',
 		},
 	},

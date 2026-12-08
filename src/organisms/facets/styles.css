@@ -1,12 +1,8 @@
 /* ── Facets — tabs + glyph rail + swapped pane (facets.tsx) ──
    Knobs on the usual two wires, assigned on :scope. The active tab, active
    rail cell and the sliding pill are painted PAIRS: base surfaces plain,
-   the selected family pair when treated; the frame stays structural. */
-@property --_ui-facets-radius {
-	syntax: "<length-percentage>";
-	inherits: false;
-	initial-value: 20px;
-}
+   the selected family pair when treated; the frame stays structural. The
+   frame's radius resolves into the shared plate corner --_ui-radius. */
 @property --_ui-facets-rail-width {
 	syntax: "<length>";
 	inherits: true;
@@ -40,22 +36,41 @@
 
 @scope (.facets) {
 :scope {
-	--_ui-facets-radius: var(--ui-facets-radius, var(--r-xl));
+	--_ui-radius: var(--ui-facets-radius, var(--r-xl));
 	--_ui-facets-rail-width: var(--ui-facets-rail-width, 5rem);
 	--_ui-facets-pane-pad-block: var(--ui-facets-pane-pad-block, 1.5rem);
 	--_ui-facets-pane-pad-inline: var(--ui-facets-pane-pad-inline, 2rem);
 	--_ui-facets-active-surface: var(--ui-facets-active-surface, var(--color-base-300));
 	--_ui-facets-active-ink: var(--ui-facets-active-ink, var(--color-base-content));
 	--_ui-facets-pill-surface: var(--ui-facets-pill-surface, var(--color-base-150));
-	border-radius: var(--_ui-facets-radius);
-	background: var(--color-base-100);
-	box-shadow: inset 0 0 0 1px var(--color-border);
+	/* The frame is a PLATE (the component marks it data-ui-plate): its body
+	   is the structural base surface whatever the treatment, so its surface
+	   is pinned to it here. It paints the surface paint and the edge
+	   (resolver.css "Surface paint and edge") where it paints its surface
+	   and its ring. */
+	--ui-surface: var(--color-base-100);
+	border-radius: var(--_ui-radius);
+	corner-shape: var(--s-corner);
+	background: var(--ui-surface-paint);
+	box-shadow: var(--ui-edge), inset 0 0 0 1px var(--color-border);
 	overflow: hidden;
 }
 :scope[data-ui-color-base] {
 	--_ui-facets-active-surface: var(--ui-facets-active-surface, var(--ui-surface-selected));
 	--_ui-facets-active-ink: var(--ui-facets-active-ink, var(--ui-ink-selected));
 	--_ui-facets-pill-surface: var(--ui-facets-pill-surface, var(--ui-surface-selected));
+}
+/* The sliding pill (or the active tab where anchor positioning is
+   unavailable) is a PLATE: the component marks the tabs and the pill
+   data-ui-plate; their surface is the pill surface adapter, and
+   inside a treated frame their rim is its family colour. */
+.facets-tab,
+.facets-pill {
+	--_ui-radius: var(--r-md);
+	--ui-surface: var(--_ui-facets-pill-surface);
+}
+:scope[data-ui-color-base] :is(.facets-tab, .facets-pill) {
+	--ui-edge-source: var(--ui-color-foreground);
 }
 .facets-tabs {
 	position: relative;
@@ -102,7 +117,8 @@
 }
 .facets-tabs-pill .facets-tab,
 .facets-tabs-stretch .facets-tab {
-	border-radius: var(--r-pill);
+	border-radius: var(--_ui-radius);
+	corner-shape: var(--s-corner);
 	padding: 0.45rem 1rem;
 	white-space: nowrap;
 }
@@ -114,8 +130,8 @@
 .facets-tabs-stretch .facets-tab-active {
 	color: var(--_ui-facets-active-ink);
 	/* Fallback indicator where anchor positioning is unavailable. */
-	background: var(--_ui-facets-pill-surface);
-	box-shadow: inset 0 0 0 1px var(--color-border-strong);
+	background: var(--ui-surface-paint);
+	box-shadow: var(--ui-edge), inset 0 0 0 1px var(--color-border-strong);
 }
 .facets-pill {
 	display: none;
@@ -135,9 +151,10 @@
 		left: anchor(left);
 		width: anchor-size(width);
 		height: anchor-size(height);
-		border-radius: var(--r-pill);
-		background: var(--_ui-facets-pill-surface);
-		box-shadow: inset 0 0 0 1px var(--color-border-strong);
+		border-radius: var(--_ui-radius);
+		corner-shape: var(--s-corner);
+		background: var(--ui-surface-paint);
+		box-shadow: var(--ui-edge), inset 0 0 0 1px var(--color-border-strong);
 		transition:
 			top 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
 			left 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
@@ -211,7 +228,7 @@
 /* ── Frontier knob boundary (see select-control for the pattern) ── */
 @supports (width: attr(data-ui-compat-probe type(<length>), 0px)) {
 	:scope {
-		--_ui-facets-radius: attr(data-ui-facets-radius type(<length-percentage>), var(--ui-facets-radius, var(--r-xl)));
+		--_ui-radius: attr(data-ui-facets-radius type(<length-percentage>), var(--ui-facets-radius, var(--r-xl)));
 		--_ui-facets-rail-width: attr(data-ui-facets-rail-width type(<length>), var(--ui-facets-rail-width, 5rem));
 		--_ui-facets-pane-pad-block: attr(data-ui-facets-pane-pad-block type(<length>), var(--ui-facets-pane-pad-block, 1.5rem));
 		--_ui-facets-pane-pad-inline: attr(data-ui-facets-pane-pad-inline type(<length>), var(--ui-facets-pane-pad-inline, 2rem));

@@ -5,12 +5,9 @@
    inherited by the row's children. The collection re-defaults rows through
    the inheriting public variables. Hover on an UNSELECTED row deliberately
    paints the SELECTED pair (a preview of selection); hover on a selected
-   row brightens through the hover pair — a settled crossover, not a bug. */
-@property --_ui-rl-row-radius {
-	syntax: "<length-percentage>";
-	inherits: true;
-	initial-value: 8px;
-}
+   row brightens through the hover pair — a settled crossover, not a bug.
+   The row's radius resolves into the shared plate corner --_ui-radius
+   (the navigator's moving surface reads the public knob directly). */
 @property --_ui-rl-row-pad-block {
 	syntax: "<length>";
 	inherits: true;
@@ -56,6 +53,11 @@
 	inherits: true;
 	initial-value: currentColor;
 }
+@property --_ui-rl-leading-mark-size {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 1.25rem;
+}
 @property --_ui-rl-metadata-primary-ink {
 	syntax: "<color>";
 	inherits: true;
@@ -85,7 +87,7 @@
 	.ui-rich-list-entry { margin: 0; }
 
 	.ui-rich-list-item {
-		--_ui-rl-row-radius: var(--ui-rl-row-radius, var(--r-sm));
+		--_ui-radius: var(--ui-rl-row-radius, var(--r-sm));
 		--_ui-rl-row-pad-block: var(--ui-rl-row-pad-block, 0.55rem);
 		--_ui-rl-row-pad-inline: var(--ui-rl-row-pad-inline, 0.25rem);
 		--_ui-rl-row-gap: var(--ui-rl-row-gap, 0.65rem);
@@ -95,6 +97,7 @@
 		--_ui-rl-description-ink: var(--ui-rl-description-ink, var(--color-base-content-faint));
 		--_ui-rl-trailing-ink: var(--ui-rl-trailing-ink, var(--color-base-content-faint));
 		--_ui-rl-leading-ink: var(--ui-rl-leading-ink, var(--ui-color-foreground));
+		--_ui-rl-leading-mark-size: var(--ui-rl-leading-mark-size, 1.25rem);
 		--_ui-rl-metadata-primary-ink: var(--ui-rl-metadata-primary-ink, var(--color-base-content-muted));
 		--_ui-rl-metadata-secondary-ink: var(--ui-rl-metadata-secondary-ink, var(--color-base-content-faint));
 		--_ui-rl-divider: var(--ui-rl-divider, var(--color-border));
@@ -109,7 +112,8 @@
 		font: inherit;
 		text-align: left;
 		color: inherit;
-		border-radius: var(--_ui-rl-row-radius);
+		border-radius: var(--_ui-radius);
+		corner-shape: var(--s-corner);
 		transition:
 			background-color 160ms cubic-bezier(0.4, 0, 0.2, 1),
 			color 160ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -129,7 +133,9 @@
 	/* Surfaces and inks travel as PAIRS: every state that paints a row
 	   surface re-assigns ALL the child ink adapters against it — title,
 	   description, leading, trailing, and the metadata voices (which take
-	   the paired ink's muted/faint companions). */
+	   the paired ink's muted/faint companions). A painted row is a PLATE:
+	   it paints the surface paint and the edge (resolver.css "Surface paint
+	   and edge") where it paints its surface and its ring. */
 	@media (hover: hover) {
 		:is(button, a).ui-rich-list-item:hover:not([data-selected]) {
 			--_ui-rl-title-ink: var(--ui-ink-selected);
@@ -138,9 +144,10 @@
 			--_ui-rl-trailing-ink: var(--ui-ink-selected);
 			--_ui-rl-metadata-primary-ink: color-mix(in oklab, var(--ui-ink-selected) 78%, transparent);
 			--_ui-rl-metadata-secondary-ink: color-mix(in oklab, var(--ui-ink-selected) 60%, transparent);
-			background: var(--ui-surface-selected);
+			background: var(--ui-surface-paint-selected);
 			color: var(--ui-ink-selected);
 			box-shadow:
+				var(--ui-edge-selected),
 				inset 0 0 0 1px var(--ui-border-hover),
 				0 4px 18px -10px var(--ui-surface-glow-hover);
 		}
@@ -152,9 +159,10 @@
 			--_ui-rl-trailing-ink: var(--ui-ink-hover);
 			--_ui-rl-metadata-primary-ink: color-mix(in oklab, var(--ui-ink-hover) 78%, transparent);
 			--_ui-rl-metadata-secondary-ink: color-mix(in oklab, var(--ui-ink-hover) 60%, transparent);
-			background: var(--ui-surface-hover);
+			background: var(--ui-surface-paint-hover);
 			color: var(--ui-ink-hover);
 			box-shadow:
+				var(--ui-edge-hover),
 				inset 0 0 0 1px var(--ui-border-hover),
 				0 4px 24px -7px var(--ui-surface-glow-hover);
 		}
@@ -167,9 +175,10 @@
 		--_ui-rl-trailing-ink: var(--ui-ink);
 		--_ui-rl-metadata-primary-ink: var(--ui-ink-muted);
 		--_ui-rl-metadata-secondary-ink: var(--ui-ink-faint);
-		background: var(--ui-surface);
+		background: var(--ui-surface-paint);
 		color: var(--ui-ink);
 		box-shadow:
+			var(--ui-edge),
 			inset 0 0 0 1px var(--ui-border),
 			0 4px 18px -10px var(--ui-surface-glow);
 	}
@@ -241,6 +250,22 @@
 
 	.ui-rich-list-leading { color: var(--_ui-rl-leading-ink); }
 
+	/* A MARK leading is an icon in a fixed square of its own, so every title
+	   in the list starts on the same x whatever the mark is. A picture (an
+	   SVG or image, which has no size of its own) fills the square; a text
+	   glyph sits centred in it. */
+	.ui-rich-list-leading[data-width="mark"] {
+		display: grid;
+		place-items: center;
+		inline-size: var(--_ui-rl-leading-mark-size);
+		block-size: var(--_ui-rl-leading-mark-size);
+	}
+
+	.ui-rich-list-leading[data-width="mark"] > :is(svg, img) {
+		inline-size: 100%;
+		block-size: 100%;
+	}
+
 	.ui-rich-list-main {
 		display: flex;
 		flex-direction: column;
@@ -309,7 +334,7 @@
 	/* ── Frontier knob boundary (see select-control for the pattern) ── */
 	@supports (width: attr(data-ui-compat-probe type(<length>), 0px)) {
 		.ui-rich-list-item {
-			--_ui-rl-row-radius: attr(data-ui-rl-row-radius type(<length-percentage>), var(--ui-rl-row-radius, var(--r-sm)));
+			--_ui-radius: attr(data-ui-rl-row-radius type(<length-percentage>), var(--ui-rl-row-radius, var(--r-sm)));
 			--_ui-rl-row-pad-block: attr(data-ui-rl-row-pad-block type(<length>), var(--ui-rl-row-pad-block, 0.55rem));
 			--_ui-rl-row-pad-inline: attr(data-ui-rl-row-pad-inline type(<length>), var(--ui-rl-row-pad-inline, 0.25rem));
 			--_ui-rl-row-gap: attr(data-ui-rl-row-gap type(<length>), var(--ui-rl-row-gap, 0.65rem));
@@ -319,6 +344,7 @@
 			--_ui-rl-description-ink: attr(data-ui-rl-description-ink type(<color>), var(--ui-rl-description-ink, var(--color-base-content-faint)));
 			--_ui-rl-trailing-ink: attr(data-ui-rl-trailing-ink type(<color>), var(--ui-rl-trailing-ink, var(--color-base-content-faint)));
 			--_ui-rl-leading-ink: attr(data-ui-rl-leading-ink type(<color>), var(--ui-rl-leading-ink, var(--ui-color-foreground)));
+		--_ui-rl-leading-mark-size: attr(data-ui-rl-leading-mark-size type(<length>), var(--ui-rl-leading-mark-size, 1.25rem));
 			--_ui-rl-metadata-primary-ink: attr(data-ui-rl-metadata-primary-ink type(<color>), var(--ui-rl-metadata-primary-ink, var(--color-base-content-muted)));
 			--_ui-rl-metadata-secondary-ink: attr(data-ui-rl-metadata-secondary-ink type(<color>), var(--ui-rl-metadata-secondary-ink, var(--color-base-content-faint)));
 			--_ui-rl-divider: attr(data-ui-rl-divider type(<color>), var(--ui-rl-divider, var(--color-border)));

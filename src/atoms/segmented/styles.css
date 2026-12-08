@@ -61,7 +61,7 @@
 
 @scope (.seg) {
 :scope {
-	--_ui-seg-radius: var(--ui-seg-radius, var(--r-pill));
+	--_ui-seg-radius: var(--ui-seg-radius, var(--r-md));
 	--_ui-seg-track-pad: var(--ui-seg-track-pad, 4px);
 	--_ui-seg-tab-pad-block: var(--ui-seg-tab-pad-block, 6px);
 	--_ui-seg-tab-pad-inline: var(--ui-seg-tab-pad-inline, 16px);
@@ -79,6 +79,9 @@
 	gap: var(--_ui-seg-gap);
 	padding: var(--_ui-seg-track-pad);
 	border-radius: var(--_ui-seg-radius);
+	/* The track is a WELL, not a plate: flat surface, single ring (resolver.css
+	   "Surface paint and edge"); only the theme's corner shape reaches it. */
+	corner-shape: var(--s-corner);
 	background: var(--_ui-seg-track-surface);
 	box-shadow: inset 0 0 0 1px var(--color-border);
 	overflow-x: auto;
@@ -94,13 +97,34 @@
 :scope::-webkit-scrollbar {
 	display: none;
 }
+/* Stood on end: the same track as a column, scrolling down its length. */
+:scope[data-orientation="vertical"] {
+	flex-direction: column;
+	overflow-x: visible;
+	overflow-y: auto;
+	overscroll-behavior-y: contain;
+	scroll-snap-type: y proximity;
+}
+/* The active indicator (the pill, or the active tab where anchor positioning
+   is unavailable) is a PLATE: the component marks the tabs and the pill
+   data-ui-plate; their surface is the active surface adapter, and inside a
+   treated switcher their rim is its family colour. */
+.seg-btn,
+.seg-pill {
+	--_ui-radius: var(--_ui-seg-radius);
+	--ui-surface: var(--_ui-seg-active-surface);
+}
+:scope[data-ui-color-base] :is(.seg-btn, .seg-pill) {
+	--ui-edge-source: var(--ui-color-foreground);
+}
 .seg-btn {
 	position: relative;
 	z-index: 1;
 	flex: 0 0 auto;
 	scroll-snap-align: center;
 	white-space: nowrap;
-	border-radius: var(--_ui-seg-radius);
+	border-radius: var(--_ui-radius);
+	corner-shape: var(--s-corner);
 	padding: var(--_ui-seg-tab-pad-block) var(--_ui-seg-tab-pad-inline);
 	font-size: var(--_ui-seg-font-size);
 	font-weight: 500;
@@ -117,15 +141,34 @@
 .seg-btn-active {
 	color: var(--_ui-seg-active-ink);
 	/* Fallback indicator where anchor positioning is unavailable. */
-	background: var(--_ui-seg-active-surface);
-	box-shadow: inset 0 0 0 1px var(--color-border-strong);
+	background: var(--ui-surface-paint);
+	box-shadow: var(--ui-edge), inset 0 0 0 1px var(--color-border-strong);
 }
 :scope[data-ui-color-base] .seg-btn-active {
 	box-shadow:
+		var(--ui-edge),
 		inset 0 0 0 1px var(--ui-border-selected),
 		0 4px 18px -6px var(--ui-surface-glow-hover);
 }
 :scope[data-ui-color-base] .seg-btn-active:hover { color: var(--_ui-seg-active-ink); }
+/* Icons alone: every tab the same square, the icon centred, sized from
+   the tabs' text. */
+:scope[data-icons] .seg-btn {
+	display: grid;
+	place-items: center;
+	padding: var(--_ui-seg-tab-pad-block);
+}
+.seg-icon {
+	display: block;
+	width: 1.1em;
+	height: 1.1em;
+	font-size: calc(var(--_ui-seg-font-size) * 1.25);
+}
+.seg-icon > svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
 .seg-pill {
 	display: none;
 }
@@ -144,9 +187,10 @@
 		left: anchor(left);
 		width: anchor-size(width);
 		height: anchor-size(height);
-		border-radius: var(--_ui-seg-radius);
-		background: var(--_ui-seg-active-surface);
-		box-shadow: inset 0 0 0 1px var(--color-border-strong);
+		border-radius: var(--_ui-radius);
+		corner-shape: var(--s-corner);
+		background: var(--ui-surface-paint);
+		box-shadow: var(--ui-edge), inset 0 0 0 1px var(--color-border-strong);
 		transition:
 			top 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
 			left 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
@@ -155,6 +199,7 @@
 	}
 	:scope[data-ui-color-base] .seg-pill {
 		box-shadow:
+			var(--ui-edge),
 			inset 0 0 0 1px var(--ui-border-selected),
 			0 4px 18px -6px var(--ui-surface-glow-hover);
 	}
@@ -164,7 +209,7 @@
    child-state context, see header note) ── */
 @supports (width: attr(data-ui-compat-probe type(<length>), 0px)) {
 	:scope {
-		--_ui-seg-radius: attr(data-ui-seg-radius type(<length-percentage>), var(--ui-seg-radius, var(--r-pill)));
+		--_ui-seg-radius: attr(data-ui-seg-radius type(<length-percentage>), var(--ui-seg-radius, var(--r-md)));
 		--_ui-seg-track-pad: attr(data-ui-seg-track-pad type(<length>), var(--ui-seg-track-pad, 4px));
 		--_ui-seg-tab-pad-block: attr(data-ui-seg-tab-pad-block type(<length>), var(--ui-seg-tab-pad-block, 6px));
 		--_ui-seg-tab-pad-inline: attr(data-ui-seg-tab-pad-inline type(<length>), var(--ui-seg-tab-pad-inline, 16px));

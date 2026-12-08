@@ -91,23 +91,29 @@
 		grid-column: var(--ui-fm-col) / span var(--ui-fm-cols, 1);
 		grid-row: var(--ui-fm-row) / span var(--ui-fm-rows, 1);
 		display: grid;
-		border-radius: var(--_ui-fm-node-radius);
+		--_ui-radius: var(--_ui-fm-node-radius);
+		border-radius: var(--_ui-radius);
 		corner-shape: squircle;
-		background: var(--ui-surface);
+		/* A node is a plate: its corner is the inherited node radius, and
+		   the surface paint and the edge (resolver.css "Surface paint and
+		   edge") where the surface and the ring are painted; the theme's
+		   lift joins its own. A note node is an outline treatment, whose
+		   paint and edge the resolver leaves flat. */
+		background: var(--ui-surface-paint);
 		color: var(--ui-ink);
-		box-shadow: inset 0 0 0 1px var(--ui-border);
+		box-shadow: var(--ui-edge), inset 0 0 0 1px var(--ui-border);
 		transition:
 			translate 160ms,
 			box-shadow 160ms;
 	}
 	.ui-flow-map-node[data-kind="note"] {
 		background: var(--ui-surface-occluding);
-		color: var(--ui-family-ink);
 		box-shadow: inset 0 0 0 1px var(--ui-color);
 	}
 	.ui-flow-map-node:has(> .ui-flow-map-node-body:is(a, button):hover) {
-		translate: 0 -1px;
+		translate: 0 calc(-1px - var(--s-lift));
 		box-shadow:
+			var(--ui-edge-hover),
 			inset 0 0 0 1px var(--ui-border),
 			0 10px 24px -14px color-mix(in oklab, var(--ui-color) 60%, transparent);
 	}
@@ -195,10 +201,12 @@
 		display: grid;
 		place-items: center;
 		padding: 0.9em 0.55em;
-		border-radius: var(--_ui-fm-node-radius);
+		--_ui-radius: var(--_ui-fm-node-radius);
+		border-radius: var(--_ui-radius);
 		corner-shape: squircle;
-		background: var(--ui-surface);
+		background: var(--ui-surface-paint);
 		color: var(--ui-ink);
+		box-shadow: var(--ui-edge);
 		font: inherit;
 		font-size: 0.85em;
 		font-weight: 700;
@@ -342,6 +350,7 @@
 	}
 	.ui-flow-map-node[data-current] {
 		box-shadow:
+			var(--ui-edge),
 			inset 0 0 0 1px var(--ui-border),
 			0 0 0 4px color-mix(in oklab, var(--ui-color) 14%, transparent);
 	}
@@ -359,10 +368,12 @@
 	}
 	.ui-flow-map-footer-band {
 		padding: 0.55em 1em;
-		border-radius: var(--r-sm);
+		--_ui-radius: var(--r-sm);
+		border-radius: var(--_ui-radius);
 		corner-shape: squircle;
-		background: var(--ui-surface);
+		background: var(--ui-surface-paint);
 		color: var(--ui-ink);
+		box-shadow: var(--ui-edge);
 		font-weight: 700;
 		text-align: center;
 		text-wrap: balance;
@@ -383,9 +394,10 @@
 		width: 100%;
 		min-height: 3.2rem;
 		padding: 0.5em 0.7em;
-		border-radius: var(--r-sm);
+		--_ui-radius: var(--r-sm);
+		border-radius: var(--_ui-radius);
 		corner-shape: squircle;
-		background: var(--ui-surface);
+		background: var(--ui-surface-paint);
 		color: var(--ui-ink);
 		font: inherit;
 		font-size: 0.85em;
@@ -394,7 +406,7 @@
 		text-align: left;
 		text-decoration: none;
 		border: 0;
-		box-shadow: inset 0 0 0 1px var(--ui-border);
+		box-shadow: var(--ui-edge), inset 0 0 0 1px var(--ui-border);
 		transition:
 			translate 160ms,
 			box-shadow 160ms;
@@ -403,8 +415,9 @@
 		cursor: pointer;
 	}
 	.ui-flow-map-card:is(a, button):hover {
-		translate: 0 -1px;
+		translate: 0 calc(-1px - var(--s-lift));
 		box-shadow:
+			var(--ui-edge-hover),
 			inset 0 0 0 1px var(--ui-border),
 			0 8px 20px -14px color-mix(in oklab, var(--ui-color) 60%, transparent);
 	}
