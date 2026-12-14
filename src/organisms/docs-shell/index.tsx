@@ -109,7 +109,9 @@ export function DocsShell(
 		const stickyTop = shell ? Number.parseFloat(getComputedStyle(shell).getPropertyValue('--_ui-docs-sticky-top')) || 0 : 0
 		const pick = () => {
 			const line = stickyTop + window.innerHeight * 0.34
-			let current = headings[0]?.id ?? ''
+			// The introduction can be several screens long. Keep the navigation
+			// label until a chapter has actually reached the reading line.
+			let current = ''
 			for (const h of headings) {
 				if (h.getBoundingClientRect().top <= line) current = h.id
 				else break
@@ -167,7 +169,7 @@ export function DocsShell(
 				<div class="docs-compass">
 					<button type="button" class="docs-compass-btn" popovertarget={compassId} aria-label="Contents">
 						<span class="docs-compass-chapter">{currentChapter() ?? props.navLabel ?? 'Contents'}</span>
-						<Show when={currentSection()}>
+						<Show when={currentSection() && currentSection() !== currentChapter()}>
 							<span class="docs-compass-sep" aria-hidden="true">
 								›
 							</span>

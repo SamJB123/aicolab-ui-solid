@@ -43,6 +43,8 @@ export function AdaptiveModalSheet(
 		title: JSX.Element
 		eyebrow?: JSX.Element
 		actions?: JSX.Element
+		/** Persistent actions below the scroll area. The last input always clears the footer. */
+		footer?: JSX.Element
 		closeLabel?: string
 		scrollLabel?: string
 		onDismiss: () => void
@@ -54,6 +56,7 @@ export function AdaptiveModalSheet(
 	let dialog: HTMLDialogElement | undefined
 	const eyebrow = children(() => props.eyebrow)
 	const actions = children(() => props.actions)
+	const footer = children(() => props.footer)
 
 	createEffect(
 		() => props.open,
@@ -65,6 +68,7 @@ export function AdaptiveModalSheet(
 	)
 
 	return (
+		// biome-ignore lint/a11y/useKeyWithClickEvents: Escape fires the native cancel event. The close button also supports keyboard activation.
 		<dialog
 			class={['ui-adaptive-modal-sheet', props.class]}
 			aria-label={props.label}
@@ -112,7 +116,7 @@ export function AdaptiveModalSheet(
 					</svg>
 				</IconButton>
 			</header>
-			<div
+			<section
 				class="ui-adaptive-modal-sheet-body"
 				tabindex="0"
 				aria-label={props.scrollLabel}
@@ -120,7 +124,10 @@ export function AdaptiveModalSheet(
 				onTouchMove={(event) => event.stopPropagation()}
 			>
 				{props.children}
-			</div>
+			</section>
+			<Show when={footer()}>
+				<div class="ui-adaptive-modal-sheet-footer">{footer()}</div>
+			</Show>
 		</dialog>
 	)
 }

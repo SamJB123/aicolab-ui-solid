@@ -226,6 +226,14 @@
 		scrollbar-color: var(--_ui-sheet-accent) var(--color-base-200);
 	}
 
+	/* A separate grid row keeps actions in view without covering or trapping
+	   focus on the last controls in the scroll area. */
+	.ui-adaptive-modal-sheet-footer {
+		min-width: 0;
+		padding: 0.75rem var(--_ui-sheet-gutter-inline) max(0.75rem, env(safe-area-inset-bottom));
+		border-top: 1px solid var(--color-border);
+	}
+
 	.ui-adaptive-modal-sheet-body:focus-visible {
 		outline: 2px solid var(--_ui-sheet-accent);
 		outline-offset: -2px;

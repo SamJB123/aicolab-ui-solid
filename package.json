@@ -19,6 +19,7 @@
 	"exports": {
 		".": "./src/index.ts",
 		"./styles.css": "./src/styles.css",
+		"./styles-reading.css": "./src/styles-reading.css",
 		"./reset.css": "./src/reset.css",
 		"./themes/crimson-legal.css": "./src/themes/crimson-legal.css",
 		"./themes/night-ochre.css": "./src/themes/night-ochre.css",

@@ -1,0 +1,57 @@
+/* Opt-in set for reading and research sites. This imports the same component
+   styles, layers and tokens as styles.css. The host provides its fonts.
+   Hosts adding controls outside this list can use the complete entry point. */
+@layer reset,
+	ui.tokens,
+	ui.resolver,
+	ui.foundations,
+	ui.atoms,
+	ui.molecules,
+	ui.organisms,
+	ui.enhancements;
+
+@import url("./reset.css");
+@import url("./properties.css") layer(ui.tokens);
+@import url("./theme-defaults.css") layer(ui.tokens);
+@import url("./resolver.css") layer(ui.resolver);
+@import url("./foundations.css") layer(ui.foundations);
+
+@import url("./atoms/accordion-item/styles.css") layer(ui.atoms);
+@import url("./atoms/breadcrumb/styles.css") layer(ui.atoms);
+@import url("./atoms/button/styles.css") layer(ui.atoms);
+@import url("./atoms/checkbox/styles.css") layer(ui.atoms);
+@import url("./atoms/eyebrow/styles.css") layer(ui.atoms);
+@import url("./atoms/field/styles.css") layer(ui.atoms);
+@import url("./atoms/form-control/styles.css") layer(ui.atoms);
+@import url("./atoms/icon-button/styles.css") layer(ui.atoms);
+@import url("./atoms/meter/styles.css") layer(ui.atoms);
+@import url("./atoms/notice/styles.css") layer(ui.atoms);
+@import url("./atoms/panel/styles.css") layer(ui.atoms);
+@import url("./atoms/qr-code/styles.css") layer(ui.atoms);
+@import url("./atoms/rule/styles.css") layer(ui.atoms);
+@import url("./atoms/segmented/styles.css") layer(ui.atoms);
+@import url("./atoms/select-control/styles.css") layer(ui.atoms);
+@import url("./atoms/stage-hint/styles.css") layer(ui.atoms);
+@import url("./atoms/visually-hidden/styles.css") layer(ui.atoms);
+
+@import url("./molecules/accordion/styles.css") layer(ui.molecules);
+@import url("./molecules/callout/styles.css") layer(ui.molecules);
+@import url("./molecules/empty-state/styles.css") layer(ui.molecules);
+@import url("./molecules/feature-grid/styles.css") layer(ui.molecules);
+@import url("./molecules/menu/styles.css") layer(ui.molecules);
+@import url("./molecules/page-hero/styles.css") layer(ui.molecules);
+@import url("./molecules/rich-list/styles.css") layer(ui.molecules);
+@import url("./molecules/section/styles.css") layer(ui.molecules);
+@import url("./molecules/steps/styles.css") layer(ui.molecules);
+@import url("./molecules/theme-toggle/styles.css") layer(ui.molecules);
+
+@import url("./organisms/adaptive-modal-sheet/styles.css") layer(ui.organisms);
+@import url("./organisms/bottom-navigation/styles.css") layer(ui.organisms);
+@import url("./organisms/command-palette/styles.css") layer(ui.organisms);
+@import url("./organisms/docs-shell/styles.css") layer(ui.organisms);
+@import url("./organisms/radial-menu/styles.css") layer(ui.organisms);
+@import url("./organisms/scene-stage/styles.css") layer(ui.organisms);
+@import url("./organisms/toast/styles.css") layer(ui.organisms);
+@import url("./organisms/workspace/styles.css") layer(ui.organisms);
+
+@import url("./enhancements.css") layer(ui.enhancements);
