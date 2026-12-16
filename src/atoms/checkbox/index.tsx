@@ -1,12 +1,12 @@
 /** @jsxImportSource @solidjs/web */
 import type { JSX } from '@solidjs/web'
-import { createEffect, omit, Show } from 'solid-js'
+import { children, createEffect, omit, Show } from 'solid-js'
 import {
-	colorTreatmentData,
 	type ClassProp,
 	type ColorTreatmentProps,
-} from '../../shared/color-treatment'
-import { defineKnobs, mergeKnobStyle, type KnobProps } from '../../shared/knobs'
+	colorTreatmentData,
+} from '../../shared/color-treatment.ts'
+import { defineKnobs, type KnobProps, mergeKnobStyle } from '../../shared/knobs.ts'
 
 /** Per-instance styling contract (see shared/knobs.ts). `size` is the box;
  * the check glyph and label scale from it. */
@@ -33,6 +33,9 @@ type CheckboxProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, 'class' | '
  * `:checked`/`:indeterminate`/`:disabled` states.
  */
 export function Checkbox(props: CheckboxProps) {
+	// JSX children can be getters. Resolve the label once so the presence
+	// check and the rendered label claim the same server-rendered nodes.
+	const label = children(() => props.children)
 	const attributes = omit(
 		props,
 		'class',
@@ -75,8 +78,8 @@ export function Checkbox(props: CheckboxProps) {
 				{...knobs.attributes(props)}
 				style={mergeKnobStyle(knobs.style(props), false)}
 			/>
-			<Show when={props.children}>
-				<span class="ui-checkbox-label">{props.children}</span>
+			<Show when={label()}>
+				<span class="ui-checkbox-label">{label()}</span>
 			</Show>
 		</label>
 	)

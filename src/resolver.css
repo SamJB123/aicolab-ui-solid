@@ -494,12 +494,15 @@
 	/* The bevel's two lines and the cast shadow are sized by their ladder
 	   step as well as coloured by it, so at zero they paint nothing even
 	   where a plate's background is not its surface. */
+	/* An edge on a clipped surface can paint only its inner bevel. */
+	--ui-edge-inset:
+		inset 0 calc(1px * var(--s-bevel)) 0 oklch(from var(--ui-surface) clamp(0, calc(l + 0.22 * var(--s-bevel)), 1) c h),
+		inset 0 calc(-2px * var(--s-bevel)) calc(6px * var(--s-bevel)) oklch(from var(--ui-surface) clamp(0, calc(l - 0.16 * var(--s-bevel)), 1) c h);
 	--ui-edge:
 		0 0 0 var(--s-edge-inner) var(--ui-edge-inner-ink),
 		0 0 0 calc(var(--s-edge-inner) + var(--s-edge-gap)) var(--ui-edge-gap-ink),
 		0 0 0 var(--ui-edge-outset) var(--ui-edge-source),
-		inset 0 calc(1px * var(--s-bevel)) 0 oklch(from var(--ui-surface) clamp(0, calc(l + 0.22 * var(--s-bevel)), 1) c h),
-		inset 0 calc(-2px * var(--s-bevel)) calc(6px * var(--s-bevel)) oklch(from var(--ui-surface) clamp(0, calc(l - 0.16 * var(--s-bevel)), 1) c h),
+		var(--ui-edge-inset),
 		0 calc(10px * var(--s-shadow)) calc(24px * var(--s-shadow)) oklch(from var(--ui-gap-source) clamp(0, calc(l - 0.45 * var(--s-shadow)), 1) c h);
 	--ui-edge-hover:
 		0 0 0 var(--s-edge-inner) var(--ui-edge-inner-ink-hover),
@@ -564,6 +567,7 @@
 	--ui-surface-paint-hover: var(--ui-surface-hover);
 	--ui-surface-paint-active: var(--ui-surface-active);
 	--ui-surface-paint-selected: var(--ui-surface-selected);
+	--ui-edge-inset: inset 0 0 0 0 transparent;
 	--ui-edge: 0 0 0 0 transparent;
 	--ui-edge-hover: 0 0 0 0 transparent;
 	--ui-edge-active: 0 0 0 0 transparent;

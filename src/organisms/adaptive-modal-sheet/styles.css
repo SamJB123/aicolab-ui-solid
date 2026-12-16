@@ -252,11 +252,10 @@
 			corner-shape: var(--s-corner);
 			--ui-surface: var(--color-base-300);
 			background: var(--ui-surface-paint);
-			box-shadow:
-				var(--ui-edge),
-				0 -1px 0 var(--color-border),
-				inset 0 2px 0 var(--_ui-sheet-accent),
-				0 -18px 40px rgb(0 0 0 / 0.35);
+			/* The reveal clips to a rectangle. An outer shadow would show
+			   only in the two corner cut-outs. Keep both the bevel and the
+			   seam inside the actual theme shape, including during motion. */
+			box-shadow: var(--ui-edge-inset), inset 0 2px 0 var(--_ui-sheet-accent);
 		}
 
 		:scope:not([open]) {

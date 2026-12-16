@@ -63,7 +63,7 @@
 	initial-value: currentColor;
 }
 
-@scope (.ui-acc) {
+@scope (.ui-acc) to (.ui-acc) {
 	:scope {
 		--_ui-acc-pad-block: var(--ui-acc-pad-block, var(--ui-accordion-pad-block, 1.1rem));
 		--_ui-acc-pad-inline: var(--ui-acc-pad-inline, var(--ui-accordion-pad-inline, 0px));

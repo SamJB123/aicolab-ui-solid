@@ -44,6 +44,7 @@
 @import url("./molecules/section/styles.css") layer(ui.molecules);
 @import url("./molecules/steps/styles.css") layer(ui.molecules);
 @import url("./molecules/theme-toggle/styles.css") layer(ui.molecules);
+@import url("./molecules/toggle-group/styles.css") layer(ui.molecules);
 
 @import url("./organisms/adaptive-modal-sheet/styles.css") layer(ui.organisms);
 @import url("./organisms/bottom-navigation/styles.css") layer(ui.organisms);
