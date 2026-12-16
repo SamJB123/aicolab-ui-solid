@@ -17,6 +17,7 @@
 @import url("./foundations.css") layer(ui.foundations);
 
 @import url("./atoms/accordion-item/styles.css") layer(ui.atoms);
+@import url("./atoms/avatar/styles.css") layer(ui.atoms);
 @import url("./atoms/breadcrumb/styles.css") layer(ui.atoms);
 @import url("./atoms/button/styles.css") layer(ui.atoms);
 @import url("./atoms/checkbox/styles.css") layer(ui.atoms);
@@ -32,6 +33,7 @@
 @import url("./atoms/segmented/styles.css") layer(ui.atoms);
 @import url("./atoms/select-control/styles.css") layer(ui.atoms);
 @import url("./atoms/stage-hint/styles.css") layer(ui.atoms);
+@import url("./atoms/status-dot/styles.css") layer(ui.atoms);
 @import url("./atoms/visually-hidden/styles.css") layer(ui.atoms);
 
 @import url("./molecules/accordion/styles.css") layer(ui.molecules);
