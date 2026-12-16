@@ -109,17 +109,28 @@ export function DocsShell(
 		const stickyTop = shell ? Number.parseFloat(getComputedStyle(shell).getPropertyValue('--_ui-docs-sticky-top')) || 0 : 0
 		const pick = () => {
 			const line = stickyTop + window.innerHeight * 0.34
-			let current = headings[0]?.id ?? ''
+			let current = ''
 			for (const h of headings) {
-				if (h.getBoundingClientRect().top <= line) current = h.id
+				const rect = h.getBoundingClientRect()
+				if (!rect.width && !rect.height) continue
+				if (!current || rect.top <= line) current = h.id
 				else break
 			}
 			setActive(current)
 		}
 		const io = new IntersectionObserver(() => pick(), { rootMargin: `-${Math.round(stickyTop)}px 0px -66% 0px`, threshold: [0, 1] })
 		for (const h of headings) io.observe(h)
+		// A jump between long sections can skip every observed heading.
+		// Recheck after fragment navigation and when scrolling settles,
+		// including history restoration and jumps to deeper headings.
+		window.addEventListener('hashchange', pick)
+		document.addEventListener('scrollend', pick)
 		pick()
-		return () => io.disconnect()
+		return () => {
+			io.disconnect()
+			window.removeEventListener('hashchange', pick)
+			document.removeEventListener('scrollend', pick)
+		}
 	})
 
 	const NavList = () => (
